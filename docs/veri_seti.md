@@ -28,7 +28,9 @@ Etiket, schemas/pattern.py içindeki Pattern şemasıdır. Ek alanlar:
 3. Aynı parçanın fotoğraflarında pattern kısmı aynıdır; sadece image ve photo_quality değişir.
 4. photo_quality: good = tepeden, düz arka plan, iyi ışık; medium = hafif açılı veya gölgeli;
    poor = bulanık, loş veya karışık arka plan.
-5. Her etiket kaydetmeden önce `python -m src.validate data/labels` ile kontrol edilir.
+5. Her etiket kaydetmeden önce `python -m src.validate data/labels` ile kontrol edilir. Doğrulayıcı
+   şemayı, fotoğraf varlığını, sıra numaralarını, `total` değerlerini ve sıra tüketim kuralını
+   (bir sıra, önceki sıranın ürettiği stitch sayısını tam harcamalı) denetler.
 
 ## 5. Veri bölünmesi
 
