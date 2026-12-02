@@ -1,0 +1,290 @@
+{
+  "circle01_a.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"red\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "red"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.8
+  },
+  "circle01_b.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"red\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "red"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.1
+  },
+  "circle01_c.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"red\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "red"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 7.0
+  },
+  "circle03_a.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"teal\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "teal"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.1
+  },
+  "circle03_b.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"gray\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "gray"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.6
+  },
+  "circle03_c.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"teal\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "teal"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.3
+  },
+  "circle04_a.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"green\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "green"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.7
+  },
+  "circle04_b.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"green\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "green"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.1
+  },
+  "circle04_c.jpg": {
+    "raw": "{\n  \"shape\": \"circle\",\n  \"colors\": [\"green\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "circle",
+      "colors": [
+        "green"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.9
+  },
+  "square01_a.jpg": {
+    "raw": "{\n  \"shape\": \"square\",\n  \"colors\": [\"pink\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "square",
+      "colors": [
+        "pink"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.0
+  },
+  "square01_b.jpg": {
+    "raw": "{\n  \"shape\": \"square\",\n  \"colors\": [\"red\"],\n  \"start\": \"foundation_chain\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "square",
+      "colors": [
+        "red"
+      ],
+      "start": "foundation_chain",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.7
+  },
+  "square01_c.jpg": {
+    "raw": "{\n  \"shape\": \"square\",\n  \"colors\": [\"red\"],\n  \"start\": \"magic_ring\",\n  \"rows\": [\n    {\n      \"no\": 1,\n      \"stitches\": [\n        {\n          \"type\": \"sc\",\n          \"count\": 6\n        }\n      ],\n      \"repeat\": 1,\n      \"total\": 6\n    }\n  ]\n}",
+    "json": {
+      "shape": "square",
+      "colors": [
+        "red"
+      ],
+      "start": "magic_ring",
+      "rows": [
+        {
+          "no": 1,
+          "stitches": [
+            {
+              "type": "sc",
+              "count": 6
+            }
+          ],
+          "repeat": 1,
+          "total": 6
+        }
+      ]
+    },
+    "seconds": 6.3
+  }
+}
