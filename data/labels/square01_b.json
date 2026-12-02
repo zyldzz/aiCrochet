@@ -1,0 +1,113 @@
+{
+  "image": "square01_b.jpg",
+  "piece_id": "square01",
+  "photo_quality": "medium",
+  "source": "kendi örgüm, kendi çektiğim fotoğraf",
+  "shape": "square",
+  "colors": [
+    "pink"
+  ],
+  "start": "foundation_chain",
+  "rows": [
+    {
+      "no": 1,
+      "stitches": [
+        {
+          "type": "ch",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 2,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 3,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 4,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 5,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 6,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 7,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 8,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 9,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    },
+    {
+      "no": 10,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 10
+        }
+      ],
+      "total": 10
+    }
+  ]
+}

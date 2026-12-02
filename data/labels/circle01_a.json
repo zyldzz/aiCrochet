@@ -2,23 +2,45 @@
   "image": "circle01_a.jpg",
   "piece_id": "circle01",
   "photo_quality": "good",
-  "source": "https://yarndrasil.com/how-to-crochet-a-flat-circle/",
+  "source": "kendi örgüm, kendi çektiğim fotoğraf",
   "shape": "circle",
-  "colors": ["blue"],
+  "colors": [
+    "red"
+  ],
   "start": "magic_ring",
   "rows": [
-    { "no": 1, "stitches": [{ "type": "sc", "count": 6 }], "total": 6 },
+    {
+      "no": 1,
+      "stitches": [
+        {
+          "type": "sc",
+          "count": 6
+        }
+      ],
+      "total": 6
+    },
     {
       "no": 2,
-      "stitches": [{ "type": "inc", "count": 1 }],
+      "stitches": [
+        {
+          "type": "inc",
+          "count": 1
+        }
+      ],
       "repeat": 6,
       "total": 12
     },
     {
       "no": 3,
       "stitches": [
-        { "type": "sc", "count": 1 },
-        { "type": "inc", "count": 1 }
+        {
+          "type": "sc",
+          "count": 1
+        },
+        {
+          "type": "inc",
+          "count": 1
+        }
       ],
       "repeat": 6,
       "total": 18
@@ -26,8 +48,14 @@
     {
       "no": 4,
       "stitches": [
-        { "type": "sc", "count": 2 },
-        { "type": "inc", "count": 1 }
+        {
+          "type": "sc",
+          "count": 2
+        },
+        {
+          "type": "inc",
+          "count": 1
+        }
       ],
       "repeat": 6,
       "total": 24
