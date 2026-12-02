@@ -1,0 +1,49 @@
+{
+  "image": "circle04_a.jpg",
+  "piece_id": "circle04",
+  "photo_quality": "good",
+  "source": "kendi örgüm, kendi çektiğim fotoğraf",
+  "shape": "circle",
+  "colors": [
+    "green"
+  ],
+  "start": "magic_ring",
+  "rows": [
+    {
+      "no": 1,
+      "stitches": [
+        {
+          "type": "dc",
+          "count": 12
+        }
+      ],
+      "total": 12
+    },
+    {
+      "no": 2,
+      "stitches": [
+        {
+          "type": "inc",
+          "count": 1
+        }
+      ],
+      "repeat": 12,
+      "total": 24
+    },
+    {
+      "no": 3,
+      "stitches": [
+        {
+          "type": "dc",
+          "count": 1
+        },
+        {
+          "type": "inc",
+          "count": 1
+        }
+      ],
+      "repeat": 12,
+      "total": 36
+    }
+  ]
+}

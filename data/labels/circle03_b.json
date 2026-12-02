@@ -1,0 +1,64 @@
+{
+  "image": "circle03_b.jpg",
+  "piece_id": "circle03",
+  "photo_quality": "medium",
+  "source": "kendi örgüm, kendi çektiğim fotoğraf",
+  "shape": "circle",
+  "colors": [
+    "teal"
+  ],
+  "start": "magic_ring",
+  "rows": [
+    {
+      "no": 1,
+      "stitches": [
+        {
+          "type": "hdc",
+          "count": 8
+        }
+      ],
+      "total": 8
+    },
+    {
+      "no": 2,
+      "stitches": [
+        {
+          "type": "inc",
+          "count": 1
+        }
+      ],
+      "repeat": 8,
+      "total": 16
+    },
+    {
+      "no": 3,
+      "stitches": [
+        {
+          "type": "hdc",
+          "count": 1
+        },
+        {
+          "type": "inc",
+          "count": 1
+        }
+      ],
+      "repeat": 8,
+      "total": 24
+    },
+    {
+      "no": 4,
+      "stitches": [
+        {
+          "type": "hdc",
+          "count": 2
+        },
+        {
+          "type": "inc",
+          "count": 1
+        }
+      ],
+      "repeat": 8,
+      "total": 32
+    }
+  ]
+}
