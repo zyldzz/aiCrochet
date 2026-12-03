@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../models/pattern.dart';
+import '../services/pattern_loader.dart';
+import '../widgets/pattern_card.dart';
 import 'create_page.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
@@ -13,11 +16,36 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+  List<CrochetPattern> _patterns = [];
+  final Set<int> _liked = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPatterns();
+  }
+
+  Future<void> _loadPatterns() async {
+    final patterns = await loadSamplePatterns();
+    if (!mounted) return;
+    setState(() {
+      _patterns = patterns;
+    });
+  }
+
+  void _toggleLike(int index) {
+    setState(() {
+      if (!_liked.add(index)) _liked.remove(index);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       HomePage(
+        patterns: _patterns,
+        liked: _liked,
+        onLikeTap: _toggleLike,
         onCreateTap: () {
           setState(() {
             _currentIndex = 1;
@@ -25,7 +53,22 @@ class _MainShellState extends State<MainShell> {
         },
       ),
       const CreatePage(),
-      const Center(child: Text('Kaydedilenler')),
+      Scaffold(
+        appBar: AppBar(title: const Text('Kaydedilenler')),
+        body: _liked.isEmpty
+            ? const Center(child: Text('Henüz kaydedilen model yok'))
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  for (final i in _liked)
+                    PatternCard(
+                      pattern: _patterns[i],
+                      isLiked: true,
+                      onLikeTap: () => _toggleLike(i),
+                    ),
+                ],
+              ),
+      ),
       const ProfilePage(),
     ];
     return Scaffold(

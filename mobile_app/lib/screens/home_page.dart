@@ -1,36 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../models/pattern.dart';
-import '../services/pattern_loader.dart';
 import '../widgets/pattern_card.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.onCreateTap});
+class HomePage extends StatelessWidget {
+  const HomePage({
+    super.key,
+    required this.onCreateTap,
+    required this.patterns,
+    required this.liked,
+    required this.onLikeTap,
+  });
 
   final VoidCallback onCreateTap;
-
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  List<CrochetPattern> _patterns = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPatterns();
-  }
-
-  Future<void> _loadPatterns() async {
-    final patterns = await loadSamplePatterns();
-
-    if (!mounted) return;
-
-    setState(() {
-      _patterns = patterns;
-    });
-  }
+  final List<CrochetPattern> patterns;
+  final Set<int> liked;
+  final void Function(int) onLikeTap;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +26,7 @@ class _HomePageState extends State<HomePage> {
         children: [
           Card(
             child: InkWell(
-              onTap: widget.onCreateTap,
+              onTap: onCreateTap,
               child: const Padding(
                 padding: EdgeInsets.all(24),
                 child: Column(
@@ -49,14 +34,14 @@ class _HomePageState extends State<HomePage> {
                     Icon(Icons.add_photo_alternate, size: 48),
                     SizedBox(height: 8),
                     Text(
-                      'Yeni pattern oluştur',
+                      'Yeni model oluştur',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text('Tığ işi fotoğrafından pattern üret'),
+                    Text('Tığ işi fotoğrafından model üret'),
                   ],
                 ),
               ),
@@ -64,12 +49,16 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: 24),
           const Text(
-            'Örnek patternler',
+            'Örnek modeller',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          for (final p in _patterns)
-            PatternCard(pattern: p, isLiked: false, onLikeTap: () {}),
+          for (var i = 0; i < patterns.length; i++)
+            PatternCard(
+              pattern: patterns[i],
+              isLiked: liked.contains(i),
+              onLikeTap: () => onLikeTap(i),
+            ),
         ],
       ),
     );
