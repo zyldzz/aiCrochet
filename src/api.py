@@ -23,9 +23,9 @@ def validate(pattern: Pattern):
 
 @app.post("/analyze")
 async def analyze(image: UploadFile = File(...)):
-    if image.content_type not in ("image/jpeg", "image/png"):
-        raise HTTPException(status_code=400, detail="Sadece jpg veya png")
     data = await image.read()
+    if not (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG")):
+        raise HTTPException(status_code=400, detail="Sadece jpg veya png")
     if len(data) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Fotoğraf 10 MB'den büyük")
 
@@ -35,4 +35,5 @@ async def analyze(image: UploadFile = File(...)):
         "stub": True,
         "pattern": pattern,
         "errors": check_pattern(pattern),
+    
     }
