@@ -39,10 +39,34 @@ Tarih: 2 Aralık 2026. Fine-tuning yapılmamış model, few-shot istemle (şema 
 ## Sınırlılıklar
 
 12 fotoğraf, 4 parça: sonuçlar eğilim gösterir, istatistiksel kesinlik değil.
-Tek istem denendi. İstemdeki biçim örneği modelin cevabını yönlendirmiş olabilir (gözlem 4).
 Yalnızca Qwen3-VL-4B denendi. Qwen3.5-4B ve Gemma 4 E4B sırada.
 Ön işlemli girdi ile baseline (plandaki (b) durumu) henüz yapılmadı.
 
 ## Fine-tuning için hedef
 
 Şekil, JSON geçerliliği ve biçim zaten yüksek. İyileşmenin ölçüleceği yerler: stitch türü, sıra sayısı, sıra başına stitch eşleşmesi ve renk.
+
+## İstem varyantı (B) — 14 Aralık 2026
+
+İstem A'daki biçim örneği kaldırıldı. İstem B yalnızca alan tariflerini içerir, örnek çıktı yoktur ve modelden sıraları tek tek saymasını, stitch yüksekliğine bakmasını ister. Aynı model, aynı 12 fotoğraf. Ham çıktılar: `results/baseline_qwen3vl_4b_istem_b.json`.
+
+| Metrik                 | A (örnekli) | B (örneksiz) |
+| ---------------------- | ----------- | ------------ |
+| Geçerli JSON / şema    | 12/12       | 12/12        |
+| Şekil                  | 12/12       | 12/12        |
+| Renk                   | 9/12        | 8/12         |
+| Başlangıç türü         | 10/12       | 12/12        |
+| Stitch türü kümesi     | 0/12        | 0/12         |
+| Sıra sayısı doğru      | 0/12        | 0/12         |
+| Sıra başına stitch     | 3/63        | 5/63         |
+| Kural motorundan geçen | 12/12       | 12/12        |
+| Ortalama süre          | 6,5 sn      | 7,4 sn       |
+
+Gözlemler:
+
+1. Örnek çıktının kaldırılması sıra sayısını düzeltmedi: model B'de de her fotoğrafa tek sıra yazdı (daire için "6 sc", kare için "1 sc"). Sorun yalnızca örneği kopyalamak değil, modelin halkaları/sıraları saymaması.
+2. Başlangıç türü B'de 12/12 oldu (A'da 10/12). Örnek, bu alanda modeli yanlış yönlendirmişti.
+3. Renk 8/12: pembe kare iki fotoğrafta "red", turkuaz daire "gray" ve "light blue" okundu. "light blue"/"teal" katı eşleşmede hata sayılıyor.
+4. Kural motoru yine 12/12 geçirdi, tek sıralı çıktı kendi içinde tutarlı olduğu için.
+
+Sonuç: İstem değişikliği sıra sayısı ve stitch türünü iyileştirmedi. Bu iki alan için fine-tuning gerekli görünüyor.
