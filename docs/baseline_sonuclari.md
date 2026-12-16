@@ -70,3 +70,34 @@ Gözlemler:
 4. Kural motoru yine 12/12 geçirdi, tek sıralı çıktı kendi içinde tutarlı olduğu için.
 
 Sonuç: İstem değişikliği sıra sayısı ve stitch türünü iyileştirmedi. Bu iki alan için fine-tuning gerekli görünüyor.
+
+## Sayma teşhisi — 14 Aralık 2026
+
+Modelden iki ayrı soru soruldu (JSON yok): "kaç halka/sıra görünüyor?" ve "ana stitch hangisi: sc, hdc, dc?". Aynı model ve 12 fotoğraf. Karelerde ilk sıra zincir olduğu için gerçek değer etiketteki sıra sayısı − 1 alındı.
+
+| Soru              | Doğru | Not                                                                                                               |
+| ----------------- | ----- | ----------------------------------------------------------------------------------------------------------------- |
+| Sıra/halka sayısı | 1/12  | Aynı parçanın üç fotoğrafına farklı sayılar verdi (circle01: 3, 5, 3)                                             |
+| Ana stitch türü   | 6/12  | 12 fotoğrafın hepsine "sc" dedi; doğrular yalnızca gerçek cevabın sc olduğu 6 fotoğraf. hdc ve dc ayırt edilemedi |
+
+Sonuç: Model hem sıra sayamıyor hem stitch yüksekliğini ayırt edemiyor, soruyu parçalara bölmek bunu çözmüyor. Fine-tuning'in ölçeceği asıl iki beceri bunlar. Veri genişletirken halkaların net görüneceği fotoğraflar ve daha fazla sıralı parça gerekli.
+
+## Qwen3.5-4B ile istem B — 16 Aralık 2026
+
+Aynı 12 fotoğraf, aynı istem (B), düşünme modu kapalı, fp16, `max_new_tokens=800`. Ham çıktılar: `results/baseline_qwen35_4b_istem_b.json`.
+
+| Metrik | Qwen3-VL-4B | Qwen3.5-4B |
+|---|---|---|
+| Geçerli JSON | 12/12 | 4/12 |
+| Başlangıç türü | 12/12 | 3/12 |
+| Kural motorundan geçen | 12/12 | 3/12 |
+| Sayma testi: sıra sayısı | 1/12 | 0/12 |
+| Sayma testi: stitch türü | 6/12 (hepsine "sc") | 6/12 (hepsine "sc") |
+| Süre / fotoğraf | 7,4 sn | 50 sn |
+
+Gözlemler:
+1. 8 fotoğrafta JSON geçersiz çıktı. Ham çıktı incelendiğinde model durmuyor: gerçekte 3–4 sıra olan parça için 12. ve 13. sıralara kadar, stitch sayıları katlanarak (192, 384) uydurulmuş sıralar yazıyor. 800 token dolunca JSON yarım kalıyor.
+2. Sayma ve stitch türünde Qwen3-VL'den farksız: sıra sayısını bilemiyor (çoğu fotoğrafa "10"), tüm fotoğraflara "sc" diyor. Stitch türündeki 6/12, gerçek cevabın zaten sc olduğu fotoğraflardan geliyor.
+3. Fine-tuning için Qwen3-VL-4B tercih edildi: biçim güvenilirliği, hız ve QLoRA desteği.
+
+Sınırlılık: tek istem, greedy çözümleme, fp16. Qwen3.5 için daha yüksek token sınırı veya `repetition_penalty` denenmedi.
