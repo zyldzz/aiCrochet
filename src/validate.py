@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -30,7 +31,42 @@ def check_pattern(p):
             )
         prev = row_produces(row)
     return errors
-
+def parse_model_output(text):
+    """Modelin ham cevabından JSON'u çıkarır. (veri, toparlandı_mı) döner, bulunamazsa (None, False)."""
+    t = text.replace("```json", "").replace("```", "").strip()
+    start = t.find("{")
+    if start == -1:
+        return None, False
+    t = t[start:]
+    try:
+        return json.loads(t[: t.rfind("}") + 1]), False
+    except ValueError:
+        pass
+    # Cevap ortada kesilmiş olabilir: son tam kapanan öğeye kadar al, açık parantezleri kapat.
+    stack, in_str, esc = [], False, False
+    cut, closers = None, None
+    for i, c in enumerate(t):
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c in "{[":
+            stack.append("}" if c == "{" else "]")
+        elif c in "}]":
+            stack.pop()
+            if stack:
+                cut, closers = i + 1, "".join(reversed(stack))
+    if cut is None:
+        return None, False
+    try:
+        return json.loads(t[:cut].rstrip().rstrip(",") + closers), True
+    except ValueError:
+        return None, False
 def validate_dir(folder):
     ok, bad = 0, 0
     for f in sorted(Path(folder).glob("*.json")):
