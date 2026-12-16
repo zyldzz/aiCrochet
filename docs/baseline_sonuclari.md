@@ -86,18 +86,43 @@ Sonuç: Model hem sıra sayamıyor hem stitch yüksekliğini ayırt edemiyor, so
 
 Aynı 12 fotoğraf, aynı istem (B), düşünme modu kapalı, fp16, `max_new_tokens=800`. Ham çıktılar: `results/baseline_qwen35_4b_istem_b.json`.
 
-| Metrik | Qwen3-VL-4B | Qwen3.5-4B |
-|---|---|---|
-| Geçerli JSON | 12/12 | 4/12 |
-| Başlangıç türü | 12/12 | 3/12 |
-| Kural motorundan geçen | 12/12 | 3/12 |
-| Sayma testi: sıra sayısı | 1/12 | 0/12 |
+| Metrik                   | Qwen3-VL-4B         | Qwen3.5-4B          |
+| ------------------------ | ------------------- | ------------------- |
+| Geçerli JSON             | 12/12               | 4/12                |
+| Başlangıç türü           | 12/12               | 3/12                |
+| Kural motorundan geçen   | 12/12               | 3/12                |
+| Sayma testi: sıra sayısı | 1/12                | 0/12                |
 | Sayma testi: stitch türü | 6/12 (hepsine "sc") | 6/12 (hepsine "sc") |
-| Süre / fotoğraf | 7,4 sn | 50 sn |
+| Süre / fotoğraf          | 7,4 sn              | 50 sn               |
 
 Gözlemler:
+
 1. 8 fotoğrafta JSON geçersiz çıktı. Ham çıktı incelendiğinde model durmuyor: gerçekte 3–4 sıra olan parça için 12. ve 13. sıralara kadar, stitch sayıları katlanarak (192, 384) uydurulmuş sıralar yazıyor. 800 token dolunca JSON yarım kalıyor.
 2. Sayma ve stitch türünde Qwen3-VL'den farksız: sıra sayısını bilemiyor (çoğu fotoğrafa "10"), tüm fotoğraflara "sc" diyor. Stitch türündeki 6/12, gerçek cevabın zaten sc olduğu fotoğraflardan geliyor.
 3. Fine-tuning için Qwen3-VL-4B tercih edildi: biçim güvenilirliği, hız ve QLoRA desteği.
 
 Sınırlılık: tek istem, greedy çözümleme, fp16. Qwen3.5 için daha yüksek token sınırı veya `repetition_penalty` denenmedi.
+
+## Ön işlemli girdi ile baseline (koşul b) — 16 Aralık 2026
+
+Aynı model (Qwen3-VL-4B), aynı istem (B), aynı 12 fotoğraf. Tek fark: fotoğraf modele verilmeden önce (1) EXIF yönü uygulandı, (2) ortadan kare kırpıldı, (3) otomatik kontrast (%1 kırpmalı) uygulandı. Ham çıktılar: `results/baseline_qwen3vl_4b_on_isleme_b.json`.
+
+| Metrik                   | B (ön işlemsiz) | B + ön işlem |
+| ------------------------ | --------------- | ------------ |
+| Geçerli JSON / şekil     | 12/12           | 12/12        |
+| Renk                     | 8/12            | 9/12         |
+| Başlangıç türü           | 12/12           | 12/12        |
+| Stitch türü kümesi       | 0/12            | 0/12         |
+| Sıra sayısı doğru        | 0/12            | 0/12         |
+| Sıra başına stitch       | 5/63            | 4/63         |
+| Kural motorundan geçen   | 12/12           | 11/12        |
+| Sayma testi: sıra sayısı | 1/12            | 1/12         |
+| Sayma testi: stitch türü | 6/12            | 6/12         |
+
+Gözlemler:
+
+1. Ön işlem hiçbir ölçütü anlamlı biçimde değiştirmedi. Renkteki +1 (8→9), 12 fotoğrafta gürültü sınırında. Pembe kare iki fotoğrafta yine "red" okundu.
+2. Sıra sayısı ve stitch türü yine hatalı: model tek sıra yazıyor ve tüm fotoğraflara "sc" diyor. Sorun girdinin ışığı veya kadrajı değil, modelin bu beceriye sahip olmaması.
+3. Kural motoru ilk kez gerçek bir model hatası yakaladı (`circle04_b`: model 4 sıra yazdı, sayılar kendi içinde tutarsız), bu yüzden geçen sayısı 11/12.
+
+Sonuç: Basit ön işlem (kırpma + kontrast) sıra ve stitch sorununu çözmüyor. Bu iki becerinin fine-tuning ile öğretilmesi gerekiyor.
