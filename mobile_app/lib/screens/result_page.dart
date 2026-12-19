@@ -91,6 +91,11 @@ class _ResultPageState extends State<ResultPage> {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  Text(
+                    'Renk: ${pattern.colors.join(', ')}'
+                    '${pattern.start != null ? '  •  Başlangıç: ${pattern.start}' : ''}',
+                  ),
+                  const SizedBox(height: 8),
                   for (final row in pattern.rows)
                     ListTile(title: Text(_rowText(row))),
                   if (errors.isNotEmpty)

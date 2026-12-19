@@ -4,14 +4,15 @@ import os
 import secrets
 import sqlite3
 from pathlib import Path
+import json
+import urllib.request
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from schemas.pattern import Pattern
-from src.validate import check_pattern
-
+from src.validate import check_pattern, parse_model_output
 app = FastAPI(title="StitchPal API")
 
 SAMPLE = Path(__file__).parent.parent / "examples" / "circle_basic.json"
@@ -63,7 +64,25 @@ async def analyze(image: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Sadece jpg veya png")
     if len(data) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Fotoğraf 10 MB'den büyük")
-
+    url = os.environ.get("MODEL_URL")
+    if url:
+        req = urllib.request.Request(url + "/predict", data=data, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                text = json.loads(r.read())["text"]
+        except Exception:
+            raise HTTPException(status_code=502, detail="Model sunucusuna ulaşılamadı.")
+        raw, repaired = parse_model_output(text)
+        try:
+            pattern = Pattern.model_validate(raw)
+        except Exception:
+            raise HTTPException(status_code=422, detail="Model geçerli bir pattern üretemedi.")
+        return {
+            "stub": False,
+            "repaired": repaired,
+            "pattern": pattern,
+            "errors": check_pattern(pattern),
+        }
     # STUB: model henüz bağlı değil, her fotoğrafa aynı örnek pattern döner.
     pattern = Pattern.model_validate_json(SAMPLE.read_text(encoding="utf-8"))
     return {
