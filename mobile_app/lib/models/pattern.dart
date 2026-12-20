@@ -25,11 +25,13 @@ class PatternRow {
   final int repeat;
   final int? total;
 
-  String get text {
-    final body = stitches.map((s) => '${s.count} ${s.type}').join(', ');
-    final repeated = repeat > 1 ? '($body) x$repeat' : body;
-    return 'Sıra $no: $repeated${total != null ? ' [$total]' : ''}';
+  /// Sıra numarası ve toplam olmadan; örnek model formunda da böyle yazılır.
+  String get body {
+    final group = stitches.map((s) => '${s.count} ${s.type}').join(', ');
+    return repeat > 1 ? '($group) x$repeat' : group;
   }
+
+  String get text => 'Sıra $no: $body${total != null ? ' [$total]' : ''}';
 
   factory PatternRow.fromJson(Map<String, dynamic> json) {
     return PatternRow(
@@ -43,7 +45,7 @@ class PatternRow {
   }
 }
 
-const _shapeNames = {
+const shapeNames = {
   'circle': 'Daire',
   'square': 'Kare',
   'rectangle': 'Dikdörtgen',
@@ -73,6 +75,7 @@ class CrochetPattern {
     required this.rows,
     this.start,
     this.id,
+    this.name,
     this.photoAsset,
     this.photoUrl,
     this.warnings = const [],
@@ -85,6 +88,8 @@ class CrochetPattern {
   final String? start;
   // İlerlemenin hangi modele ait olduğunu belirler (örnek modellerde parça adı).
   final String? id;
+  // Adminin verdiği ad; yoksa başlık şekil ve renkten oluşur.
+  final String? name;
   final String? photoAsset;
   final String? photoUrl;
   // Kaydedilen analizlerde kural motorunun uyarıları.
@@ -93,7 +98,8 @@ class CrochetPattern {
   final bool isStub;
 
   String get title {
-    final shapeName = _shapeNames[shape] ?? shape;
+    if (name != null) return name!;
+    final shapeName = shapeNames[shape] ?? shape;
     if (colors.isEmpty) return shapeName;
     return '$shapeName - ${colors.map((c) => _colorNames[c] ?? c).join(', ')}';
   }
@@ -107,6 +113,7 @@ class CrochetPattern {
   factory CrochetPattern.fromJson(
     Map<String, dynamic> json, {
     String? id,
+    String? name,
     String? photoAsset,
     String? photoUrl,
     List<String> warnings = const [],
@@ -120,6 +127,7 @@ class CrochetPattern {
           .toList(),
       start: json['start'] as String?,
       id: id,
+      name: name,
       photoAsset: photoAsset,
       photoUrl: photoUrl,
       warnings: warnings,

@@ -12,6 +12,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, ValidationError
 
 from schemas.pattern import Pattern
+from src.rows import parse_rows
 from src.validate import check_pattern, parse_model_output
 app = FastAPI(title="StitchPal API")
 
@@ -45,6 +46,15 @@ def db():
         "CREATE TABLE IF NOT EXISTS progress ("
         "user_id INTEGER NOT NULL, pattern_id TEXT NOT NULL, "
         "done INTEGER NOT NULL, PRIMARY KEY (user_id, pattern_id))"
+    )
+    # Yetki uygulamadan verilmez: python -m src.admin <e-posta>
+    con.execute("CREATE TABLE IF NOT EXISTS admins (user_id INTEGER PRIMARY KEY)")
+    # Adminin eklediği örnek modeller. photo_id her yeni fotoğrafta değişir ki
+    # uygulama eskisini önbellekten göstermesin.
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS samples ("
+        "id TEXT PRIMARY KEY, name TEXT NOT NULL, pattern TEXT NOT NULL, "
+        "photo BLOB, photo_id TEXT)"
     )
     return con
 
@@ -198,20 +208,47 @@ def current_user(cred: HTTPAuthorizationCredentials = Depends(bearer)):
     return row[0]
 
 
+def is_admin(con, user_id):
+    row = con.execute("SELECT 1 FROM admins WHERE user_id = ?", (user_id,)).fetchone()
+    return row is not None
+
+
+def admin_user(user_id: int = Depends(current_user)):
+    con = db()
+    try:
+        allowed = is_admin(con, user_id)
+    finally:
+        con.close()
+    if not allowed:
+        raise HTTPException(status_code=403, detail="Bu işlem için admin yetkisi gerekli.")
+    return user_id
+
+
 def write(*statements):
-    """(sql, parametreler) çiftlerini tek işlemde çalıştırır."""
+    """(sql, parametreler) çiftlerini tek işlemde çalıştırır, son imleci döndürür."""
     con = db()
     try:
         with con:
             for sql, params in statements:
-                con.execute(sql, params)
+                cursor = con.execute(sql, params)
+        return cursor
     finally:
         con.close()
 
 
+def sample_entry(id, name, pattern, photo_id):
+    return {
+        "id": id,
+        "name": name,
+        "pattern": json.loads(pattern),
+        "photo_id": photo_id,
+    }
+
+
 @app.get("/library")
 def library(user_id: int = Depends(current_user)):
-    """Hesabın kayıtlı modelleri (en yenisi başta), beğenileri ve ilerlemesi."""
+    """Uygulamanın açılışta okuduğu her şey: hesabın kayıtlı modelleri (en yenisi
+    başta), beğenileri, ilerlemesi, admin yetkisi ve adminin örnek modelleri."""
     con = db()
     try:
         saved = con.execute(
@@ -224,12 +261,18 @@ def library(user_id: int = Depends(current_user)):
         progress = con.execute(
             "SELECT pattern_id, done FROM progress WHERE user_id = ?", (user_id,)
         ).fetchall()
+        admin = is_admin(con, user_id)
+        samples = con.execute(
+            "SELECT id, name, pattern, photo_id FROM samples ORDER BY rowid"
+        ).fetchall()
     finally:
         con.close()
     return {
         "saved": [{"id": id, **json.loads(analysis)} for id, analysis in saved],
         "liked": [pattern_id for (pattern_id,) in likes],
         "progress": dict(progress),
+        "is_admin": admin,
+        "samples": [sample_entry(*row) for row in samples],
     }
 
 
@@ -254,6 +297,13 @@ async def save_analysis(
     return {"id": id}
 
 
+def photo_response(row):
+    if row is None or row[0] is None:
+        raise HTTPException(status_code=404, detail="Fotoğraf bulunamadı.")
+    is_png = row[0].startswith(b"\x89PNG")
+    return Response(row[0], media_type="image/png" if is_png else "image/jpeg")
+
+
 @app.get("/saved/{id}/photo")
 def saved_photo(id: str, user_id: int = Depends(current_user)):
     con = db()
@@ -263,10 +313,7 @@ def saved_photo(id: str, user_id: int = Depends(current_user)):
         ).fetchone()
     finally:
         con.close()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Model bulunamadı.")
-    is_png = row[0].startswith(b"\x89PNG")
-    return Response(row[0], media_type="image/png" if is_png else "image/jpeg")
+    return photo_response(row)
 
 
 @app.delete("/saved/{id}")
@@ -303,3 +350,98 @@ def set_progress(
         )
     )
     return {"ok": True}
+
+
+async def read_sample(
+    name: str = Form(..., max_length=60),
+    shape: str = Form(...),
+    start: str = Form(""),
+    rows: str = Form(..., max_length=20000),
+    image: UploadFile | None = File(None),
+):
+    """Formdaki modeli (ad, pattern JSON, fotoğraf) yapar; hatalıysa 422."""
+    name = name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Model adı boş olamaz.")
+    try:
+        parsed = parse_rows(rows)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    if not parsed:
+        raise HTTPException(status_code=422, detail="En az bir sıra yaz.")
+    try:
+        pattern = Pattern(shape=shape, colors=[], start=start or None, rows=parsed)
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="Şekil geçersiz.")
+    errors = check_pattern(pattern)
+    if errors:
+        raise HTTPException(status_code=422, detail="\n".join(errors))
+    photo = await read_photo(image) if image else None
+    return name, pattern.model_dump_json(exclude_none=True), photo
+
+
+@app.post("/samples", status_code=201)
+def add_sample(_: int = Depends(admin_user), sample: tuple = Depends(read_sample)):
+    name, pattern, photo = sample
+    id = "ornek_" + secrets.token_hex(8)
+    photo_id = secrets.token_hex(4) if photo else None
+    write(
+        (
+            "INSERT INTO samples (id, name, pattern, photo, photo_id) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (id, name, pattern, photo, photo_id),
+        )
+    )
+    return sample_entry(id, name, pattern, photo_id)
+
+
+@app.put("/samples/{id}")
+def edit_sample(
+    id: str, _: int = Depends(admin_user), sample: tuple = Depends(read_sample)
+):
+    """Yeni fotoğraf gönderilmezse eskisi kalır."""
+    name, pattern, photo = sample
+    photo_id = secrets.token_hex(4) if photo else None
+    con = db()
+    try:
+        with con:
+            con.execute(
+                "UPDATE samples SET name = ?, pattern = ?, photo = COALESCE(?, photo), "
+                "photo_id = COALESCE(?, photo_id) WHERE id = ?",
+                (name, pattern, photo, photo_id, id),
+            )
+        row = con.execute(
+            "SELECT id, name, pattern, photo_id FROM samples WHERE id = ?", (id,)
+        ).fetchone()
+    finally:
+        con.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Model bulunamadı.")
+    return sample_entry(*row)
+
+
+@app.delete("/samples/{id}")
+def delete_sample(id: str, _: int = Depends(admin_user)):
+    con = db()
+    try:
+        found = con.execute("SELECT 1 FROM samples WHERE id = ?", (id,)).fetchone()
+    finally:
+        con.close()
+    # Yoksa dokunma: id başka bir modelinse kullanıcıların ilerlemesi silinirdi.
+    if found:
+        write(
+            ("DELETE FROM samples WHERE id = ?", (id,)),
+            ("DELETE FROM likes WHERE pattern_id = ?", (id,)),
+            ("DELETE FROM progress WHERE pattern_id = ?", (id,)),
+        )
+    return {"ok": True}
+
+
+@app.get("/samples/{id}/photo")
+def sample_photo(id: str, _: int = Depends(current_user)):
+    con = db()
+    try:
+        row = con.execute("SELECT photo FROM samples WHERE id = ?", (id,)).fetchone()
+    finally:
+        con.close()
+    return photo_response(row)

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/models/pattern.dart';
+import 'package:mobile_app/screens/admin_page.dart';
 import 'package:mobile_app/screens/create_page.dart';
 import 'package:mobile_app/screens/home_page.dart';
 import 'package:mobile_app/screens/login_page.dart';
 import 'package:mobile_app/screens/profile_page.dart';
 import 'package:mobile_app/screens/register_page.dart';
 import 'package:mobile_app/screens/row_tracker_page.dart';
+import 'package:mobile_app/screens/sample_form_page.dart';
 import 'package:mobile_app/services/library.dart';
 import 'package:mobile_app/theme.dart';
 import 'package:mobile_app/widgets/stitch_motif.dart';
@@ -26,7 +28,12 @@ void main() {
     'sıra takipçisi': const RowTrackerPage(pattern: logoPattern),
     'giriş': const LoginPage(),
     'kayıt': const RegisterPage(),
-    'profil': const ProfilePage(samples: [logoPattern], library: Library()),
+    'profil': const ProfilePage(
+      samples: [logoPattern],
+      library: Library(isAdmin: true),
+    ),
+    'admin': const AdminPage(),
+    'örnek model formu': const SampleFormPage(sample: logoPattern),
   };
 
   for (final MapEntry(key: name, value: page) in pages.entries) {

@@ -47,7 +47,13 @@ def test_library_belongs_to_account(users):
     assert mine["progress"] == {first: 2}
     assert api.saved_photo(first, a).body == PHOTO
 
-    assert api.library(b) == {"saved": [], "liked": [], "progress": {}}
+    assert api.library(b) == {
+        "saved": [],
+        "liked": [],
+        "progress": {},
+        "is_admin": False,
+        "samples": [],
+    }
     with pytest.raises(HTTPException) as e:
         api.saved_photo(first, b)
     assert e.value.status_code == 404

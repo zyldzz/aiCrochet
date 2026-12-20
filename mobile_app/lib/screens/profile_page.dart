@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import '../services/library.dart';
 import '../widgets/library_status.dart';
 import '../widgets/pattern_card.dart';
+import 'admin_page.dart';
 import 'login_page.dart';
 import 'row_tracker_page.dart';
 
@@ -243,6 +244,16 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 library == null ? const LibraryStatus() : _content(library),
                 const SizedBox(height: 24),
+                if (library?.isAdmin ?? false) ...[
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminPage()),
+                    ),
+                    icon: const Icon(Icons.edit_note),
+                    label: const Text('Örnek modelleri yönet'),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 OutlinedButton.icon(
                   onPressed: _confirmLogout,
                   icon: const Icon(Icons.logout),

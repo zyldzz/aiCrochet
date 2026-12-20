@@ -21,5 +21,6 @@ python -m src.validate data/labels   # veri setini kontrol et
 python -m pytest tests               # birim testleri
 python -m pip install fastapi uvicorn python-multipart
 python -m uvicorn src.api:app --reload   # API, http://127.0.0.1:8000/docs
+python -m src.admin e-posta@adresi       # hesaba admin yetkisi ver (geri almak için sonuna --kaldir)
 # Telefon USB ile bağlıyken: adb reverse tcp:8000 tcp:8000
 ```

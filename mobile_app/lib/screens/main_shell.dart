@@ -22,6 +22,12 @@ class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
   List<CrochetPattern> _patterns = [];
 
+  /// Uygulamayla gelen örnekler, ardından adminin ekledikleri.
+  List<CrochetPattern> get _samples => [
+    ..._patterns,
+    ...?library.value?.samples,
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -43,7 +49,7 @@ class _MainShellState extends State<MainShell> {
     if (current == null) {
       throw HttpException(libraryError.value ?? 'Kayıtların yüklenemedi.');
     }
-    final id = _patterns[index].id!;
+    final id = _samples[index].id!;
     await setLiked(id, !current.liked.contains(id));
   });
 
@@ -110,7 +116,7 @@ class _MainShellState extends State<MainShell> {
               children: [
                 for (final i in liked)
                   PatternCard(
-                    pattern: _patterns[i],
+                    pattern: _samples[i],
                     isLiked: true,
                     onLikeTap: () => _toggleLike(i),
                   ),
@@ -132,12 +138,12 @@ class _MainShellState extends State<MainShell> {
 
   Widget _page(Library? library) {
     final liked = {
-      for (var i = 0; i < _patterns.length; i++)
-        if (library?.liked.contains(_patterns[i].id) ?? false) i,
+      for (var i = 0; i < _samples.length; i++)
+        if (library?.liked.contains(_samples[i].id) ?? false) i,
     };
     final pages = [
       HomePage(
-        patterns: _patterns,
+        patterns: _samples,
         liked: liked,
         onLikeTap: _toggleLike,
         onCreateTap: () {
@@ -151,7 +157,7 @@ class _MainShellState extends State<MainShell> {
         appBar: AppBar(title: const Text('Kaydedilenler')),
         body: _savedBody(library, liked),
       ),
-      ProfilePage(samples: _patterns, library: library),
+      ProfilePage(samples: _samples, library: library),
     ];
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: pages),
