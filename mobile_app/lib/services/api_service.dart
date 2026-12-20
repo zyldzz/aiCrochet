@@ -13,7 +13,8 @@ Future<Map<String, dynamic>> analyzeImage(String path) async {
   );
   request.files.add(await http.MultipartFile.fromPath('image', path));
 
-  final streamed = await request.send().timeout(const Duration(seconds: 60));
+  // Backend modeli 120 saniyeye kadar bekler; uygulama ondan önce vazgeçmemeli.
+  final streamed = await request.send().timeout(const Duration(seconds: 150));
   final response = await http.Response.fromStream(streamed);
 
   if (response.statusCode != 200) {

@@ -84,7 +84,7 @@ Sonuç: Model hem sıra sayamıyor hem stitch yüksekliğini ayırt edemiyor, so
 
 ## Qwen3.5-4B ile istem B — 16 Aralık 2026
 
-Aynı 12 fotoğraf, aynı istem (B), düşünme modu kapalı, fp16, `max_new_tokens=800`. Ham çıktılar: `results/baseline_qwen35_4b_istem_b.json`.
+Aynı 12 fotoğraf, aynı istem (B), düşünme modu kapalı, fp16, `max_new_tokens=800`. Ham çıktı dosyası kayboldu, bu yüzden repoda yok; aşağıdaki değerler deney sırasında kaydedilen sonuçlardır.
 
 | Metrik                   | Qwen3-VL-4B         | Qwen3.5-4B          |
 | ------------------------ | ------------------- | ------------------- |
