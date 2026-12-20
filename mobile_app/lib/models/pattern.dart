@@ -43,6 +43,29 @@ class PatternRow {
   }
 }
 
+const _shapeNames = {
+  'circle': 'Daire',
+  'square': 'Kare',
+  'rectangle': 'Dikdörtgen',
+  'other': 'Diğer',
+};
+
+const _colorNames = {
+  'red': 'Kırmızı',
+  'yellow': 'Sarı',
+  'blue': 'Mavi',
+  'light blue': 'Açık mavi',
+  'green': 'Yeşil',
+  'teal': 'Turkuaz',
+  'pink': 'Pembe',
+  'purple': 'Mor',
+  'orange': 'Turuncu',
+  'brown': 'Kahverengi',
+  'white': 'Beyaz',
+  'black': 'Siyah',
+  'gray': 'Gri',
+};
+
 class CrochetPattern {
   const CrochetPattern({
     required this.shape,
@@ -51,6 +74,9 @@ class CrochetPattern {
     this.start,
     this.id,
     this.photoAsset,
+    this.photoPath,
+    this.warnings = const [],
+    this.isStub = false,
   });
 
   final String shape;
@@ -60,6 +86,17 @@ class CrochetPattern {
   // İlerlemenin hangi modele ait olduğunu belirler (örnek modellerde parça adı).
   final String? id;
   final String? photoAsset;
+  final String? photoPath;
+  // Kaydedilen analizlerde kural motorunun uyarıları.
+  final List<String> warnings;
+  // Model bağlı değilken gelen, fotoğrafa göre üretilmemiş sonuç.
+  final bool isStub;
+
+  String get title {
+    final shapeName = _shapeNames[shape] ?? shape;
+    if (colors.isEmpty) return shapeName;
+    return '$shapeName - ${colors.map((c) => _colorNames[c] ?? c).join(', ')}';
+  }
 
   String? get startText => switch (start) {
     'magic_ring' => 'Sihirli halka (magic ring)',
@@ -71,6 +108,9 @@ class CrochetPattern {
     Map<String, dynamic> json, {
     String? id,
     String? photoAsset,
+    String? photoPath,
+    List<String> warnings = const [],
+    bool isStub = false,
   }) {
     return CrochetPattern(
       shape: json['shape'] as String,
@@ -81,6 +121,9 @@ class CrochetPattern {
       start: json['start'] as String?,
       id: id,
       photoAsset: photoAsset,
+      photoPath: photoPath,
+      warnings: warnings,
+      isStub: isStub,
     );
   }
 }

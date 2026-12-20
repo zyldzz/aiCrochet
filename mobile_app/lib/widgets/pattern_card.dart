@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../models/pattern.dart';
@@ -8,72 +10,31 @@ class PatternCard extends StatelessWidget {
   const PatternCard({
     super.key,
     required this.pattern,
-    required this.isLiked,
-    required this.onLikeTap,
+    this.isLiked = false,
+    this.onLikeTap,
+    this.onDelete,
   });
 
   final CrochetPattern pattern;
   final bool isLiked;
-  final VoidCallback onLikeTap;
-
-  static const Map<String, String> _shapeNames = {
-    'circle': 'Daire',
-    'square': 'Kare',
-    'rectangle': 'Dikdörtgen',
-    'other': 'Diğer',
-  };
-
-  static const Map<String, String> _colorNamesTr = {
-    'red': 'Kırmızı',
-    'yellow': 'Sarı',
-    'blue': 'Mavi',
-    'green': 'Yeşil',
-    'teal': 'Turkuaz',
-    'pink': 'Pembe',
-  };
+  final VoidCallback? onLikeTap;
+  // Verilirse kalp yerine silme düğmesi gösterilir.
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final shapeText = _shapeNames[pattern.shape] ?? pattern.shape;
-
-    final translatedColors = pattern.colors
-        .map((color) => _colorNamesTr[color] ?? color)
-        .toList();
-
-    final colorsText = translatedColors.isNotEmpty
-        ? " - ${translatedColors.join(', ')}"
-        : "";
-
     final primary = Theme.of(context).colorScheme.primary;
-    final photo = pattern.photoAsset;
-    final title = "$shapeText$colorsText";
 
     return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) =>
-                RowTrackerPage(pattern: pattern, title: title),
-          ),
+          MaterialPageRoute(builder: (_) => RowTrackerPage(pattern: pattern)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: photo != null
-                  ? Image.asset(photo, fit: BoxFit.cover)
-                  : Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: FittedBox(
-                        child: StitchMotif(
-                          pattern: pattern,
-                          color: primary,
-                          size: 112,
-                        ),
-                      ),
-                    ),
-            ),
+            Expanded(child: _photo(primary)),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 6, 2, 6),
               child: Row(
@@ -83,23 +44,36 @@ class PatternCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
+                          pattern.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        Text('${pattern.rows.length} sıra'),
+                        Text(
+                          '${pattern.rows.length} sıra'
+                          '${pattern.isStub ? ' - örnek sonuç' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    icon: Icon(
-                      isLiked ? Icons.favorite : Icons.favorite_border,
+                  if (onDelete != null)
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      color: primary,
+                      tooltip: 'Sil',
+                      onPressed: onDelete,
+                    )
+                  else
+                    IconButton(
+                      icon: Icon(
+                        isLiked ? Icons.favorite : Icons.favorite_border,
+                      ),
+                      color: primary,
+                      tooltip: isLiked ? 'Kaydedilenlerden çıkar' : 'Kaydet',
+                      onPressed: onLikeTap,
                     ),
-                    color: primary,
-                    tooltip: isLiked ? 'Kaydedilenlerden çıkar' : 'Kaydet',
-                    onPressed: onLikeTap,
-                  ),
                 ],
               ),
             ),
@@ -107,6 +81,26 @@ class PatternCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _photo(Color color) {
+    final motif = Padding(
+      padding: const EdgeInsets.all(14),
+      child: FittedBox(
+        child: StitchMotif(pattern: pattern, color: color, size: 112),
+      ),
+    );
+    final asset = pattern.photoAsset;
+    final path = pattern.photoPath;
+    if (asset != null) return Image.asset(asset, fit: BoxFit.cover);
+    if (path != null) {
+      return Image.file(
+        File(path),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => motif,
+      );
+    }
+    return motif;
   }
 }
 

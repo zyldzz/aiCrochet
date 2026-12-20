@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pattern.dart';
+import '../widgets/notice_card.dart';
 
 class RowTrackerPage extends StatefulWidget {
-  const RowTrackerPage({super.key, required this.pattern, required this.title});
+  const RowTrackerPage({super.key, required this.pattern});
 
   final CrochetPattern pattern;
-  final String title;
 
   @override
   State<RowTrackerPage> createState() => _RowTrackerPageState();
@@ -99,7 +99,7 @@ class _RowTrackerPageState extends State<RowTrackerPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          widget.title,
+                          widget.pattern.title,
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -122,6 +122,23 @@ class _RowTrackerPageState extends State<RowTrackerPage> {
                   Expanded(
                     child: ListView(
                       children: [
+                        if (widget.pattern.isStub)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: NoticeCard(
+                              title: 'Örnek sonuç',
+                              text: 'Bu pattern fotoğrafa göre üretilmedi.',
+                            ),
+                          ),
+                        if (widget.pattern.warnings.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: NoticeCard(
+                              title: 'Kural motoru uyarıları',
+                              text: widget.pattern.warnings.join('\n'),
+                              isError: true,
+                            ),
+                          ),
                         if (widget.pattern.startText != null)
                           ListTile(
                             // Kutucuklarla aynı genişlik, yazılar hizalı dursun.

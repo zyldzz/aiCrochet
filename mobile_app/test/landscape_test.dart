@@ -20,10 +20,7 @@ void main() {
       onLikeTap: (_) {},
     ),
     'oluştur': const CreatePage(),
-    'sıra takipçisi': const RowTrackerPage(
-      pattern: logoPattern,
-      title: 'Daire',
-    ),
+    'sıra takipçisi': const RowTrackerPage(pattern: logoPattern),
     'giriş': const LoginPage(),
     'kayıt': const RegisterPage(),
     'profil': const ProfilePage(),

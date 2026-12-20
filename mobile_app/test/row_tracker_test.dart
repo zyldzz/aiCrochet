@@ -24,9 +24,7 @@ const _pattern = CrochetPattern(
 
 Future<void> _open(WidgetTester tester) async {
   await tester.pumpWidget(
-    const MaterialApp(
-      home: RowTrackerPage(pattern: _pattern, title: 'Daire'),
-    ),
+    const MaterialApp(home: RowTrackerPage(pattern: _pattern)),
   );
   await tester.pumpAndSettle();
 }
@@ -41,10 +39,7 @@ void main() {
     await _open(tester);
     expect(find.text('0 / 3 sıra tamamlandı'), findsOneWidget);
     expect(find.text('Sıra 2: (1 inc) x6 [12]'), findsOneWidget);
-    expect(
-      find.text('Başlangıç: Sihirli halka (magic ring)'),
-      findsOneWidget,
-    );
+    expect(find.text('Başlangıç: Sihirli halka (magic ring)'), findsOneWidget);
 
     await tester.tap(find.byType(Checkbox).at(0));
     await tester.pumpAndSettle();

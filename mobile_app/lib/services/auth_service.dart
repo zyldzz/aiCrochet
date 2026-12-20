@@ -10,14 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 String? authToken;
 String? userName;
 
-String _errorOf(http.Response r) {
-  try {
-    final detail = jsonDecode(utf8.decode(r.bodyBytes))['detail'];
-    if (detail is String) return detail;
-  } catch (_) {}
-  return 'Sunucu hatası (${r.statusCode})';
-}
-
 Future<String?> login(String email, String password) async {
   try {
     final r = await http
@@ -27,7 +19,7 @@ Future<String?> login(String email, String password) async {
           body: jsonEncode({'email': email, 'password': password}),
         )
         .timeout(const Duration(seconds: 15));
-    if (r.statusCode != 200) return _errorOf(r);
+    if (r.statusCode != 200) return errorOf(r);
     final data = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
     authToken = data['token'] as String;
     userName = data['name'] as String;
@@ -53,7 +45,7 @@ Future<String?> register(String name, String email, String password) async {
           }),
         )
         .timeout(const Duration(seconds: 15));
-    if (r.statusCode != 201) return _errorOf(r);
+    if (r.statusCode != 201) return errorOf(r);
     return null;
   } catch (_) {
     return 'Sunucuya ulaşılamadı. Sunucu açık mı?';
