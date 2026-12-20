@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lib/widgets/app_logo.dart ile aynı çizim. Ölçek, ikon daireye kırpılınca
+     köşeler kesilmesin diye 0.7. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateX="54"
+        android:translateY="54">
+        <path
+            android:pathData="M-36,-18 L-36,-22 Q-36,-36 -22,-36 L-18,-36 M36,-18 L36,-22 Q36,-36 22,-36 L18,-36 M-36,18 L-36,22 Q-36,36 -22,36 L-18,36 M36,18 L36,22 Q36,36 22,36 L18,36"
+            android:strokeColor="#F4A6C3"
+            android:strokeLineCap="round"
+            android:strokeWidth="6.5" />
+        <path
+            android:pathData="M6,24 Q14,36 2,38 Q-6,39 -4,46"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="5" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M-27,0 a27,27 0 1,0 54,0 a27,27 0 1,0 -54,0 z" />
+        <group>
+            <clip-path android:pathData="M-27,0 a27,27 0 1,0 54,0 a27,27 0 1,0 -54,0 z" />
+            <path
+                android:pathData="M-28,-3 Q-8,-25 19,-22 M-28,7 Q-3,-18 27,-12 M-26,18 Q1,-9 29,-2 M-10,8 Q-3,18 -5,29 M1,2 Q10,15 8,28 M12,-2 Q22,9 20,22"
+                android:strokeColor="#8E2C5A"
+                android:strokeLineCap="round"
+                android:strokeWidth="3.8" />
+        </group>
+    </group>
+</vector>

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/pattern.dart';
 
-// Logo: her turda 6 artan düz daire.
+// Süsleme deseni: her turda 6 artan düz daire.
 const logoPattern = CrochetPattern(
   shape: 'circle',
   colors: [],

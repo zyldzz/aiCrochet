@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'login_page.dart';
 import '../services/auth_service.dart';
-import '../widgets/stitch_motif.dart';
+import '../widgets/app_logo.dart';
 import 'main_shell.dart';
 
 class SplashPage extends StatefulWidget {
@@ -41,11 +41,7 @@ class _SplashPageState extends State<SplashPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            StitchMotif(
-              pattern: logoPattern,
-              color: Colors.white,
-              size: 112,
-            ),
+            AppLogo(size: 112),
             SizedBox(height: 16),
             Text(
               'StitchPal',

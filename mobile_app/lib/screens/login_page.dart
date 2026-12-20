@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
-import '../widgets/stitch_motif.dart';
+import '../widgets/app_logo.dart';
 import 'main_shell.dart';
 import 'register_page.dart';
 
@@ -68,11 +68,7 @@ class _LoginPageState extends State<LoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: StitchMotif(
-                      pattern: logoPattern,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 96,
-                    ),
+                    child: AppLogo(size: 96),
                   ),
                   const SizedBox(height: 16),
                   const Text(

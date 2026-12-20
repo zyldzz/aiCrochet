@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/pattern.dart';
 import '../services/auth_service.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/pattern_card.dart';
-import '../widgets/stitch_motif.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({
@@ -37,12 +37,11 @@ class HomePage extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned(
-                    right: -90,
-                    bottom: -60,
-                    child: StitchMotif(
-                      pattern: logoPattern,
-                      color: colors.onPrimary.withValues(alpha: 0.22),
-                      size: 260,
+                    right: -30,
+                    top: 4,
+                    child: Opacity(
+                      opacity: 0.25,
+                      child: YarnBall(size: 150, stripeColor: colors.primary),
                     ),
                   ),
                   SafeArea(
