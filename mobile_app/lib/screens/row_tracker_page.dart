@@ -89,63 +89,68 @@ class _RowTrackerPageState extends State<RowTrackerPage> {
       ),
       body: done == null
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        widget.title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        done == rows.length
-                            ? '$done / ${rows.length} sıra - tamamlandı!'
-                            : '$done / ${rows.length} sıra tamamlandı',
-                      ),
-                      const SizedBox(height: 8),
-                      LinearProgressIndicator(
-                        value: rows.isEmpty ? 0 : done / rows.length,
-                        minHeight: 8,
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      if (widget.pattern.startText != null)
-                        ListTile(
-                          leading: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Icon(Icons.flag_outlined),
-                          ),
-                          title: Text(
-                            'Başlangıç: ${widget.pattern.startText}',
+          : SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          widget.title,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      for (var i = 0; i < rows.length; i++)
-                        CheckboxListTile(
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(rows[i].text),
-                          value: i < done,
-                          selected: i == done,
-                          // Yalnızca sıradaki satır işaretlenir, yalnızca son
-                          // işaretlenen satır geri alınır.
-                          onChanged: i == done || i == done - 1
-                              ? (checked) => _setDone(checked! ? i + 1 : i)
-                              : null,
+                        const SizedBox(height: 8),
+                        Text(
+                          done == rows.length
+                              ? '$done / ${rows.length} sıra - tamamlandı!'
+                              : '$done / ${rows.length} sıra tamamlandı',
                         ),
-                    ],
+                        const SizedBox(height: 8),
+                        LinearProgressIndicator(
+                          value: rows.isEmpty ? 0 : done / rows.length,
+                          minHeight: 8,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: ListView(
+                      children: [
+                        if (widget.pattern.startText != null)
+                          ListTile(
+                            // Kutucuklarla aynı genişlik, yazılar hizalı dursun.
+                            leading: const SizedBox(
+                              width: 40,
+                              child: Icon(Icons.flag_outlined),
+                            ),
+                            title: Text(
+                              'Başlangıç: ${widget.pattern.startText}',
+                            ),
+                          ),
+                        for (var i = 0; i < rows.length; i++)
+                          CheckboxListTile(
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(rows[i].text),
+                            value: i < done,
+                            selected: i == done,
+                            activeColor: Theme.of(context).colorScheme.primary,
+                            // Yalnızca sıradaki satır işaretlenir, yalnızca son
+                            // işaretlenen satır geri alınır.
+                            onChanged: i == done || i == done - 1
+                                ? (checked) => _setDone(checked! ? i + 1 : i)
+                                : null,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 
+import '../widgets/stitch_motif.dart';
 import 'result_page.dart';
 
 class CreatePage extends StatefulWidget {
@@ -71,12 +72,17 @@ class _CreatePageState extends State<CreatePage> {
       return;
     }
 
+    final colors = Theme.of(context).colorScheme;
     final cropped = await ImageCropper().cropImage(
       sourcePath: picked.path,
       aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Fotoğrafı kırp',
+          statusBarLight: false,
+          toolbarColor: colors.primary,
+          toolbarWidgetColor: colors.onPrimary,
+          activeControlsWidgetColor: colors.primary,
           lockAspectRatio: true,
         ),
       ],
@@ -113,51 +119,85 @@ class _CreatePageState extends State<CreatePage> {
   @override
   Widget build(BuildContext context) {
     final hasImage = _image != null;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('StitchPal')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      appBar: AppBar(title: const Text('Yeni model')),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
             SizedBox(
-              height: 250,
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: const Color.fromARGB(255, 164, 16, 16),
-                  ),
-                  borderRadius: BorderRadius.circular(12),
+              height: 320,
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: InkWell(
+                  onTap: _pickImage,
+                  child: hasImage
+                      ? Image.file(File(_image!.path), fit: BoxFit.contain)
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            StitchMotif(
+                              pattern: logoPattern,
+                              color: colors.primary.withValues(alpha: 0.35),
+                              size: 120,
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Henüz fotoğraf seçilmedi',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text('Tepeden ve aydınlık çekilmiş olsun'),
+                          ],
+                        ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: hasImage
-                    ? Image.file(File(_image!.path), fit: BoxFit.contain)
-                    : const Center(child: Text('Henüz fotoğraf seçilmedi')),
               ),
             ),
-
             const SizedBox(height: 16),
-
-            ElevatedButton(
-              onPressed: _pickImage,
-              child: Text(
-                hasImage ? 'Farklı fotoğraf seç' : 'Galeriden fotoğraf seç',
+            if (hasImage) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _pickImage,
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text('Değiştir'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _clearImage,
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Kaldır'),
+                    ),
+                  ),
+                ],
               ),
-            ),
-
-            const SizedBox(height: 4),
-
-            if (hasImage)
-              ElevatedButton(
-                onPressed: _clearImage,
-                child: const Text('Fotoğrafı Temizle'),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _startAnalysis,
+                child: const Text('Analizi başlat'),
               ),
-
-            FilledButton(
-              onPressed: _startAnalysis,
-              child: const Text('Analizi Başlat'),
-            ),
+            ] else ...[
+              FilledButton.icon(
+                onPressed: _pickImage,
+                icon: const Icon(Icons.photo_library_outlined),
+                label: const Text('Galeriden fotoğraf seç'),
+              ),
+              const SizedBox(height: 12),
+              // Fotoğraf yokken basılırsa kullanıcıyı uyarır.
+              OutlinedButton(
+                onPressed: _startAnalysis,
+                child: const Text('Analizi başlat'),
+              ),
+            ],
           ],
         ),
       ),

@@ -4,19 +4,27 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/pattern.dart';
 
-const List<String> _patternFiles = [
-  'circle_basic.json',
-  'circle_repeat.json',
-  'square_flat.json',
+// Veri setindeki gerçek parçalar (data/labels ve data/images).
+const List<String> _sampleIds = [
+  'circle01',
+  'circle03',
+  'circle04',
+  'square01',
 ];
 
 Future<List<CrochetPattern>> loadSamplePatterns() async {
   final patterns = <CrochetPattern>[];
 
-  for (final file in _patternFiles) {
-    final text = await rootBundle.loadString('assets/patterns/$file');
+  for (final id in _sampleIds) {
+    final text = await rootBundle.loadString('assets/patterns/$id.json');
     final json = jsonDecode(text) as Map<String, dynamic>;
-    patterns.add(CrochetPattern.fromJson(json, id: file));
+    patterns.add(
+      CrochetPattern.fromJson(
+        json,
+        id: id,
+        photoAsset: 'assets/photos/$id.jpg',
+      ),
+    );
   }
 
   return patterns;

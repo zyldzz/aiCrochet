@@ -76,7 +76,6 @@ class _RegisterPageState extends State<RegisterPage> {
                     controller: _nameController,
                     decoration: const InputDecoration(
                       labelText: 'Ad',
-                      border: OutlineInputBorder(),
                     ),
                     validator: (v) => (v == null || v.trim().isEmpty)
                         ? 'Adınızı girin.'
@@ -88,7 +87,6 @@ class _RegisterPageState extends State<RegisterPage> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(
                       labelText: 'E-posta',
-                      border: OutlineInputBorder(),
                     ),
                     validator: (v) => (v == null || !v.contains('@'))
                         ? 'Geçerli bir e-posta girin.'
@@ -100,7 +98,6 @@ class _RegisterPageState extends State<RegisterPage> {
                     obscureText: _hidePassword,
                     decoration: InputDecoration(
                       labelText: 'Şifre',
-                      border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _hidePassword
@@ -124,7 +121,6 @@ class _RegisterPageState extends State<RegisterPage> {
                     obscureText: _hidePassword,
                     decoration: const InputDecoration(
                       labelText: 'Şifre tekrar',
-                      border: OutlineInputBorder(),
                     ),
                     validator: (v) => v != _passwordController.text
                         ? 'Şifreler eşleşmiyor.'

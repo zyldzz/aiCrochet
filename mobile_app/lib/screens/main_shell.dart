@@ -57,16 +57,23 @@ class _MainShellState extends State<MainShell> {
         appBar: AppBar(title: const Text('Kaydedilenler')),
         body: _liked.isEmpty
             ? const Center(child: Text('Henüz kaydedilen model yok'))
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  for (final i in _liked)
-                    PatternCard(
-                      pattern: _patterns[i],
-                      isLiked: true,
-                      onLikeTap: () => _toggleLike(i),
+            : SafeArea(
+                top: false,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    PatternGrid(
+                      children: [
+                        for (final i in _liked)
+                          PatternCard(
+                            pattern: _patterns[i],
+                            isLiked: true,
+                            onLikeTap: () => _toggleLike(i),
+                          ),
+                      ],
                     ),
-                ],
+                  ],
+                ),
               ),
       ),
       const ProfilePage(),

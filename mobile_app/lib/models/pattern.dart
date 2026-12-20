@@ -50,14 +50,16 @@ class CrochetPattern {
     required this.rows,
     this.start,
     this.id,
+    this.photoAsset,
   });
 
   final String shape;
   final List<String> colors;
   final List<PatternRow> rows;
   final String? start;
-  // İlerlemenin hangi modele ait olduğunu belirler (örnek modellerde dosya adı).
+  // İlerlemenin hangi modele ait olduğunu belirler (örnek modellerde parça adı).
   final String? id;
+  final String? photoAsset;
 
   String? get startText => switch (start) {
     'magic_ring' => 'Sihirli halka (magic ring)',
@@ -65,7 +67,11 @@ class CrochetPattern {
     _ => start,
   };
 
-  factory CrochetPattern.fromJson(Map<String, dynamic> json, {String? id}) {
+  factory CrochetPattern.fromJson(
+    Map<String, dynamic> json, {
+    String? id,
+    String? photoAsset,
+  }) {
     return CrochetPattern(
       shape: json['shape'] as String,
       colors: (json['colors'] as List).map((c) => c as String).toList(),
@@ -74,6 +80,7 @@ class CrochetPattern {
           .toList(),
       start: json['start'] as String?,
       id: id,
+      photoAsset: photoAsset,
     );
   }
 }

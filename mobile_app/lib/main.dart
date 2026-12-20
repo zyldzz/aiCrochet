@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/splash_page.dart';
+import 'theme.dart';
 
 void main() {
   runApp(const CrochetApp());
@@ -12,12 +13,9 @@ class CrochetApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "Crochet App",
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 48, 120, 255),
-        ),
-      ),
+      title: 'StitchPal',
+      debugShowCheckedModeBanner: false,
+      theme: appTheme,
       home: const SplashPage(),
     );
   }
