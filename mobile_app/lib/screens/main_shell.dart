@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pattern.dart';
 import '../services/pattern_loader.dart';
@@ -27,16 +28,26 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _loadPatterns() async {
     final patterns = await loadSamplePatterns();
+    final prefs = await SharedPreferences.getInstance();
+    final likedIds = prefs.getStringList('liked') ?? [];
     if (!mounted) return;
     setState(() {
       _patterns = patterns;
+      for (final id in likedIds) {
+        final index = patterns.indexWhere((p) => p.id == id);
+        if (index != -1) _liked.add(index);
+      }
     });
   }
 
-  void _toggleLike(int index) {
+  Future<void> _toggleLike(int index) async {
     setState(() {
       if (!_liked.add(index)) _liked.remove(index);
     });
+    // Liste sırası değişebileceği için index değil id saklanır.
+    final likedIds = [for (final i in _liked) _patterns[i].id!];
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('liked', likedIds);
   }
 
   @override
