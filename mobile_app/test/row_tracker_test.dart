@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/models/pattern.dart';
 import 'package:mobile_app/screens/row_tracker_page.dart';
 import 'package:mobile_app/widgets/pattern_card.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_server.dart';
 
 const _pattern = CrochetPattern(
   id: 'test',
@@ -29,11 +30,10 @@ Future<void> _open(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<int?> _saved() async =>
-    (await SharedPreferences.getInstance()).getInt('progress_test');
+int? _saved() => server.progress['test'];
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(startFakeServer);
 
   testWidgets('sırayı işaretler, kaydeder ve geri alır', (tester) async {
     await _open(tester);
@@ -44,12 +44,35 @@ void main() {
     await tester.tap(find.byType(Checkbox).at(0));
     await tester.pumpAndSettle();
     expect(find.text('1 / 3 sıra tamamlandı'), findsOneWidget);
-    expect(await _saved(), 1);
+    expect(_saved(), 1);
 
     await tester.tap(find.byTooltip('Son sırayı geri al'));
     await tester.pumpAndSettle();
     expect(find.text('0 / 3 sıra tamamlandı'), findsOneWidget);
-    expect(await _saved(), 0);
+    expect(_saved(), 0);
+  });
+
+  testWidgets('sunucu kapalıyken işaretlenmez, pattern okunur', (tester) async {
+    server.down = true;
+    await _open(tester);
+    expect(find.text('Kayıtların yüklenemedi'), findsOneWidget);
+    expect(find.text('Sıra 1: 6 sc [6]'), findsOneWidget);
+    await tester.tap(find.byType(Checkbox).at(0));
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 3 sıra tamamlandı'), findsOneWidget);
+
+    server.down = false;
+    server.progress['test'] = 1;
+    await tester.tap(find.text('Tekrar dene'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3 sıra tamamlandı'), findsOneWidget);
+
+    // Kayıt sırasında bağlantı koparsa işaret konmaz, neden söylenir.
+    server.down = true;
+    await tester.tap(find.byType(Checkbox).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3 sıra tamamlandı'), findsOneWidget);
+    expect(find.text('Sunucuya ulaşılamadı. Sunucu açık mı?'), findsOneWidget);
   });
 
   testWidgets('sıra atlanamaz', (tester) async {
@@ -60,7 +83,7 @@ void main() {
   });
 
   testWidgets('kayıtlı ilerlemeyi okur ve onayla sıfırlar', (tester) async {
-    SharedPreferences.setMockInitialValues({'progress_test': 3});
+    server.progress['test'] = 3;
     await _open(tester);
     expect(find.text('3 / 3 sıra - tamamlandı!'), findsOneWidget);
 
@@ -68,14 +91,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vazgeç'));
     await tester.pumpAndSettle();
-    expect(await _saved(), 3);
+    expect(_saved(), 3);
 
     await tester.tap(find.byTooltip('Takibi sıfırla'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sıfırla'));
     await tester.pumpAndSettle();
     expect(find.text('0 / 3 sıra tamamlandı'), findsOneWidget);
-    expect(await _saved(), 0);
+    expect(_saved(), 0);
   });
 
   testWidgets('modele dokununca takipçi açılır', (tester) async {

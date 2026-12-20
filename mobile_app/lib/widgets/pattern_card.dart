@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../models/pattern.dart';
 import '../screens/row_tracker_page.dart';
+import '../services/library.dart';
 import 'stitch_motif.dart';
 
 class PatternCard extends StatelessWidget {
@@ -34,7 +33,7 @@ class PatternCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: _photo(primary)),
+            Expanded(child: PatternPhoto(pattern: pattern)),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 6, 2, 6),
               child: Row(
@@ -82,8 +81,17 @@ class PatternCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _photo(Color color) {
+/// Modelin fotoğrafı; fotoğraf yoksa veya açılamazsa ilmek motifi.
+class PatternPhoto extends StatelessWidget {
+  const PatternPhoto({super.key, required this.pattern});
+
+  final CrochetPattern pattern;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
     final motif = Padding(
       padding: const EdgeInsets.all(14),
       child: FittedBox(
@@ -91,11 +99,12 @@ class PatternCard extends StatelessWidget {
       ),
     );
     final asset = pattern.photoAsset;
-    final path = pattern.photoPath;
+    final url = pattern.photoUrl;
     if (asset != null) return Image.asset(asset, fit: BoxFit.cover);
-    if (path != null) {
-      return Image.file(
-        File(path),
+    if (url != null) {
+      return Image.network(
+        url,
+        headers: authHeaders,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => motif,
       );

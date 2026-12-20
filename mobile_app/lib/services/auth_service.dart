@@ -59,10 +59,34 @@ Future<bool> loadSession() async {
   return authToken != null;
 }
 
+/// Girişte alınmadığı için ilk seferde sunucudan istenir, sonra telefondan okunur.
+Future<String?> loadEmail() async {
+  final prefs = await SharedPreferences.getInstance();
+  final stored = prefs.getString('email');
+  final token = authToken;
+  if (stored != null || token == null) return stored;
+  try {
+    final r = await http
+        .get(
+          Uri.parse('$apiBaseUrl/me'),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 15));
+    // Beklerken çıkış yapıldıysa eski hesabın e-postası saklanmamalı.
+    if (r.statusCode != 200 || authToken != token) return null;
+    final email = jsonDecode(utf8.decode(r.bodyBytes))['email'] as String;
+    await prefs.setString('email', email);
+    return email;
+  } catch (_) {
+    return null;
+  }
+}
+
 Future<void> logout() async {
   authToken = null;
   userName = null;
   final prefs = await SharedPreferences.getInstance();
   await prefs.remove('token');
   await prefs.remove('name');
+  await prefs.remove('email');
 }

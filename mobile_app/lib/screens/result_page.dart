@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/pattern.dart';
 import '../services/api_service.dart';
-import '../services/saved_patterns.dart';
+import '../services/library.dart';
 import '../widgets/notice_card.dart';
 import 'row_tracker_page.dart';
 
@@ -42,6 +42,8 @@ class _ResultPageState extends State<ResultPage> {
     try {
       _saved = await savePattern(analysis, widget.imagePath);
       message = 'Kaydedilenler\'e eklendi.';
+    } on HttpException catch (e) {
+      message = 'Kaydedilemedi. ${e.message}';
     } catch (_) {
       message = 'Kaydedilemedi, tekrar deneyin.';
     }

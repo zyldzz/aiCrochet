@@ -7,9 +7,9 @@ from pathlib import Path
 import json
 import urllib.request
 
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from schemas.pattern import Pattern
 from src.validate import check_pattern, parse_model_output
@@ -30,6 +30,22 @@ def db():
         "CREATE TABLE IF NOT EXISTS tokens ("
         "token TEXT PRIMARY KEY, user_id INTEGER NOT NULL)"
     )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS saved ("
+        "id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, "
+        "analysis TEXT NOT NULL, photo BLOB NOT NULL)"
+    )
+    # pattern_id: örnek modelin adı (circle01) veya saved.id
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS likes ("
+        "user_id INTEGER NOT NULL, pattern_id TEXT NOT NULL, "
+        "PRIMARY KEY (user_id, pattern_id))"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS progress ("
+        "user_id INTEGER NOT NULL, pattern_id TEXT NOT NULL, "
+        "done INTEGER NOT NULL, PRIMARY KEY (user_id, pattern_id))"
+    )
     return con
 
 
@@ -44,6 +60,20 @@ class RegisterBody(BaseModel):
 class LoginBody(BaseModel):
     email: str
     password: str
+
+
+class Analysis(BaseModel):
+    """/analyze cevabının saklanan kısmı."""
+
+    stub: bool
+    errors: list[str]
+    pattern: Pattern
+
+
+class ProgressBody(BaseModel):
+    done: int = Field(ge=0)
+
+
 bearer = HTTPBearer(auto_error=False)
 
 @app.get("/health")
@@ -57,13 +87,18 @@ def validate(pattern: Pattern):
     return {"ok": not errors, "errors": errors}
 
 
-@app.post("/analyze")
-async def analyze(image: UploadFile = File(...)):
+async def read_photo(image):
     data = await image.read()
     if not (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG")):
         raise HTTPException(status_code=400, detail="Sadece jpg veya png")
     if len(data) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Fotoğraf 10 MB'den büyük")
+    return data
+
+
+@app.post("/analyze")
+async def analyze(image: UploadFile = File(...)):
+    data = await read_photo(image)
     url = os.environ.get("MODEL_URL")
     if url:
         req = urllib.request.Request(url + "/predict", data=data, method="POST")
@@ -147,3 +182,124 @@ def me(cred: HTTPAuthorizationCredentials = Depends(bearer)):
     if row is None:
         raise HTTPException(status_code=401, detail="Giriş gerekli")
     return {"name": row[0], "email": row[1]}
+
+
+def current_user(cred: HTTPAuthorizationCredentials = Depends(bearer)):
+    con = db()
+    try:
+        row = con.execute(
+            "SELECT user_id FROM tokens WHERE token = ?",
+            (cred.credentials if cred else "",),
+        ).fetchone()
+    finally:
+        con.close()
+    if row is None:
+        raise HTTPException(status_code=401, detail="Giriş gerekli")
+    return row[0]
+
+
+def write(*statements):
+    """(sql, parametreler) çiftlerini tek işlemde çalıştırır."""
+    con = db()
+    try:
+        with con:
+            for sql, params in statements:
+                con.execute(sql, params)
+    finally:
+        con.close()
+
+
+@app.get("/library")
+def library(user_id: int = Depends(current_user)):
+    """Hesabın kayıtlı modelleri (en yenisi başta), beğenileri ve ilerlemesi."""
+    con = db()
+    try:
+        saved = con.execute(
+            "SELECT id, analysis FROM saved WHERE user_id = ? ORDER BY rowid DESC",
+            (user_id,),
+        ).fetchall()
+        likes = con.execute(
+            "SELECT pattern_id FROM likes WHERE user_id = ? ORDER BY rowid", (user_id,)
+        ).fetchall()
+        progress = con.execute(
+            "SELECT pattern_id, done FROM progress WHERE user_id = ?", (user_id,)
+        ).fetchall()
+    finally:
+        con.close()
+    return {
+        "saved": [{"id": id, **json.loads(analysis)} for id, analysis in saved],
+        "liked": [pattern_id for (pattern_id,) in likes],
+        "progress": dict(progress),
+    }
+
+
+@app.post("/saved", status_code=201)
+async def save_analysis(
+    image: UploadFile = File(...),
+    analysis: str = Form(...),
+    user_id: int = Depends(current_user),
+):
+    photo = await read_photo(image)
+    try:
+        stored = Analysis.model_validate_json(analysis).model_dump_json()
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="Analiz sonucu geçersiz.")
+    id = "analiz_" + secrets.token_hex(8)
+    write(
+        (
+            "INSERT INTO saved (id, user_id, analysis, photo) VALUES (?, ?, ?, ?)",
+            (id, user_id, stored, photo),
+        )
+    )
+    return {"id": id}
+
+
+@app.get("/saved/{id}/photo")
+def saved_photo(id: str, user_id: int = Depends(current_user)):
+    con = db()
+    try:
+        row = con.execute(
+            "SELECT photo FROM saved WHERE id = ? AND user_id = ?", (id, user_id)
+        ).fetchone()
+    finally:
+        con.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Model bulunamadı.")
+    is_png = row[0].startswith(b"\x89PNG")
+    return Response(row[0], media_type="image/png" if is_png else "image/jpeg")
+
+
+@app.delete("/saved/{id}")
+def delete_saved(id: str, user_id: int = Depends(current_user)):
+    write(
+        ("DELETE FROM saved WHERE id = ? AND user_id = ?", (id, user_id)),
+        ("DELETE FROM progress WHERE pattern_id = ? AND user_id = ?", (id, user_id)),
+    )
+    return {"ok": True}
+
+
+@app.put("/likes/{pattern_id}")
+def like(pattern_id: str, user_id: int = Depends(current_user)):
+    write(("INSERT OR IGNORE INTO likes VALUES (?, ?)", (user_id, pattern_id)))
+    return {"ok": True}
+
+
+@app.delete("/likes/{pattern_id}")
+def unlike(pattern_id: str, user_id: int = Depends(current_user)):
+    write(
+        ("DELETE FROM likes WHERE user_id = ? AND pattern_id = ?", (user_id, pattern_id))
+    )
+    return {"ok": True}
+
+
+@app.put("/progress/{pattern_id}")
+def set_progress(
+    pattern_id: str, body: ProgressBody, user_id: int = Depends(current_user)
+):
+    write(
+        (
+            "INSERT OR REPLACE INTO progress VALUES (?, ?, ?)",
+            (user_id, pattern_id, body.done),
+        )
+    )
+    return {"ok": True}

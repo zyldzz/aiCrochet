@@ -74,7 +74,7 @@ class CrochetPattern {
     this.start,
     this.id,
     this.photoAsset,
-    this.photoPath,
+    this.photoUrl,
     this.warnings = const [],
     this.isStub = false,
   });
@@ -86,7 +86,7 @@ class CrochetPattern {
   // İlerlemenin hangi modele ait olduğunu belirler (örnek modellerde parça adı).
   final String? id;
   final String? photoAsset;
-  final String? photoPath;
+  final String? photoUrl;
   // Kaydedilen analizlerde kural motorunun uyarıları.
   final List<String> warnings;
   // Model bağlı değilken gelen, fotoğrafa göre üretilmemiş sonuç.
@@ -108,7 +108,7 @@ class CrochetPattern {
     Map<String, dynamic> json, {
     String? id,
     String? photoAsset,
-    String? photoPath,
+    String? photoUrl,
     List<String> warnings = const [],
     bool isStub = false,
   }) {
@@ -121,7 +121,7 @@ class CrochetPattern {
       start: json['start'] as String?,
       id: id,
       photoAsset: photoAsset,
-      photoPath: photoPath,
+      photoUrl: photoUrl,
       warnings: warnings,
       isStub: isStub,
     );

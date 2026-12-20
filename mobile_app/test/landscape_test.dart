@@ -7,9 +7,12 @@ import 'package:mobile_app/screens/login_page.dart';
 import 'package:mobile_app/screens/profile_page.dart';
 import 'package:mobile_app/screens/register_page.dart';
 import 'package:mobile_app/screens/row_tracker_page.dart';
+import 'package:mobile_app/services/library.dart';
 import 'package:mobile_app/theme.dart';
 import 'package:mobile_app/widgets/stitch_motif.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_server.dart';
 
 void main() {
   final pages = <String, Widget>{
@@ -23,13 +26,14 @@ void main() {
     'sıra takipçisi': const RowTrackerPage(pattern: logoPattern),
     'giriş': const LoginPage(),
     'kayıt': const RegisterPage(),
-    'profil': const ProfilePage(),
+    'profil': const ProfilePage(samples: [logoPattern], library: Library()),
   };
 
   for (final MapEntry(key: name, value: page) in pages.entries) {
     // Taşma olursa Flutter hata fırlatır ve test kalır.
     testWidgets('yan çevrilince taşmaz: $name', (tester) async {
       SharedPreferences.setMockInitialValues({});
+      startFakeServer();
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(780, 280);
       addTearDown(tester.view.reset);

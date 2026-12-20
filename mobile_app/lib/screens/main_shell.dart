@@ -1,9 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pattern.dart';
+import '../services/library.dart';
 import '../services/pattern_loader.dart';
-import '../services/saved_patterns.dart';
+import '../widgets/library_status.dart';
 import '../widgets/pattern_card.dart';
 import 'create_page.dart';
 import 'home_page.dart';
@@ -19,38 +21,31 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
   List<CrochetPattern> _patterns = [];
-  final Set<int> _liked = {};
 
   @override
   void initState() {
     super.initState();
     _loadPatterns();
-    loadSavedPatterns();
+    loadLibrary();
   }
 
   Future<void> _loadPatterns() async {
     final patterns = await loadSamplePatterns();
-    final prefs = await SharedPreferences.getInstance();
-    final likedIds = prefs.getStringList('liked') ?? [];
     if (!mounted) return;
     setState(() {
       _patterns = patterns;
-      for (final id in likedIds) {
-        final index = patterns.indexWhere((p) => p.id == id);
-        if (index != -1) _liked.add(index);
-      }
     });
   }
 
-  Future<void> _toggleLike(int index) async {
-    setState(() {
-      if (!_liked.add(index)) _liked.remove(index);
-    });
-    // Liste sırası değişebileceği için index değil id saklanır.
-    final likedIds = [for (final i in _liked) _patterns[i].id!];
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('liked', likedIds);
-  }
+  Future<void> _toggleLike(int index) => runOrNotify(context, () async {
+    if (library.value == null) await loadLibrary();
+    final current = library.value;
+    if (current == null) {
+      throw HttpException(libraryError.value ?? 'Kayıtların yüklenemedi.');
+    }
+    final id = _patterns[index].id!;
+    await setLiked(id, !current.liked.contains(id));
+  });
 
   Future<void> _confirmDelete(CrochetPattern pattern) async {
     final ok = await showDialog<bool>(
@@ -72,11 +67,20 @@ class _MainShellState extends State<MainShell> {
         ],
       ),
     );
-    if (ok == true) await deletePattern(pattern.id!);
+    if (ok != true || !mounted) return;
+    await runOrNotify(context, () => deletePattern(pattern.id!));
   }
 
-  Widget _savedBody(List<CrochetPattern> saved) {
-    if (saved.isEmpty && _liked.isEmpty) {
+  Widget _savedBody(Library? library, Set<int> liked) {
+    if (library == null) {
+      return const SafeArea(
+        top: false,
+        minimum: EdgeInsets.symmetric(horizontal: 16),
+        child: SingleChildScrollView(child: LibraryStatus()),
+      );
+    }
+    final saved = library.saved;
+    if (saved.isEmpty && liked.isEmpty) {
       return const Center(child: Text('Henüz kaydedilen model yok'));
     }
     const heading = TextStyle(fontSize: 18, fontWeight: FontWeight.bold);
@@ -99,12 +103,12 @@ class _MainShellState extends State<MainShell> {
             ),
             const SizedBox(height: 24),
           ],
-          if (_liked.isNotEmpty) ...[
+          if (liked.isNotEmpty) ...[
             const Text('Beğendiğim örnekler', style: heading),
             const SizedBox(height: 12),
             PatternGrid(
               children: [
-                for (final i in _liked)
+                for (final i in liked)
                   PatternCard(
                     pattern: _patterns[i],
                     isLiked: true,
@@ -120,10 +124,21 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: library,
+      builder: (context, value, _) => _page(value),
+    );
+  }
+
+  Widget _page(Library? library) {
+    final liked = {
+      for (var i = 0; i < _patterns.length; i++)
+        if (library?.liked.contains(_patterns[i].id) ?? false) i,
+    };
     final pages = [
       HomePage(
         patterns: _patterns,
-        liked: _liked,
+        liked: liked,
         onLikeTap: _toggleLike,
         onCreateTap: () {
           setState(() {
@@ -134,12 +149,9 @@ class _MainShellState extends State<MainShell> {
       const CreatePage(),
       Scaffold(
         appBar: AppBar(title: const Text('Kaydedilenler')),
-        body: ValueListenableBuilder(
-          valueListenable: savedPatterns,
-          builder: (context, saved, _) => _savedBody(saved),
-        ),
+        body: _savedBody(library, liked),
       ),
-      const ProfilePage(),
+      ProfilePage(samples: _patterns, library: library),
     ];
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: pages),
