@@ -25,6 +25,12 @@ class PatternRow {
   final int repeat;
   final int? total;
 
+  String get text {
+    final body = stitches.map((s) => '${s.count} ${s.type}').join(', ');
+    final repeated = repeat > 1 ? '($body) x$repeat' : body;
+    return 'Sıra $no: $repeated${total != null ? ' [$total]' : ''}';
+  }
+
   factory PatternRow.fromJson(Map<String, dynamic> json) {
     return PatternRow(
       no: json['no'] as int,
@@ -43,14 +49,23 @@ class CrochetPattern {
     required this.colors,
     required this.rows,
     this.start,
+    this.id,
   });
 
   final String shape;
   final List<String> colors;
   final List<PatternRow> rows;
   final String? start;
+  // İlerlemenin hangi modele ait olduğunu belirler (örnek modellerde dosya adı).
+  final String? id;
 
-  factory CrochetPattern.fromJson(Map<String, dynamic> json) {
+  String? get startText => switch (start) {
+    'magic_ring' => 'Sihirli halka (magic ring)',
+    'foundation_chain' => 'Başlangıç zinciri (foundation chain)',
+    _ => start,
+  };
+
+  factory CrochetPattern.fromJson(Map<String, dynamic> json, {String? id}) {
     return CrochetPattern(
       shape: json['shape'] as String,
       colors: (json['colors'] as List).map((c) => c as String).toList(),
@@ -58,6 +73,7 @@ class CrochetPattern {
           .map((r) => PatternRow.fromJson(r as Map<String, dynamic>))
           .toList(),
       start: json['start'] as String?,
+      id: id,
     );
   }
 }

@@ -16,7 +16,7 @@ Future<List<CrochetPattern>> loadSamplePatterns() async {
   for (final file in _patternFiles) {
     final text = await rootBundle.loadString('assets/patterns/$file');
     final json = jsonDecode(text) as Map<String, dynamic>;
-    patterns.add(CrochetPattern.fromJson(json));
+    patterns.add(CrochetPattern.fromJson(json, id: file));
   }
 
   return patterns;

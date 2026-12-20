@@ -23,13 +23,6 @@ class _ResultPageState extends State<ResultPage> {
     _future = analyzeImage(widget.imagePath);
   }
 
-  String _rowText(PatternRow row) {
-    final stitches = row.stitches.map((s) => '${s.count} ${s.type}').join(', ');
-    final body = row.repeat > 1 ? '($stitches) x${row.repeat}' : stitches;
-    final total = row.total != null ? ' [${row.total}]' : '';
-    return 'Sıra ${row.no}: $body$total';
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,11 +86,11 @@ class _ResultPageState extends State<ResultPage> {
                   const SizedBox(height: 8),
                   Text(
                     'Renk: ${pattern.colors.join(', ')}'
-                    '${pattern.start != null ? '  •  Başlangıç: ${pattern.start}' : ''}',
+                    '${pattern.startText != null ? '  •  Başlangıç: ${pattern.startText}' : ''}',
                   ),
                   const SizedBox(height: 8),
                   for (final row in pattern.rows)
-                    ListTile(title: Text(_rowText(row))),
+                    ListTile(title: Text(row.text)),
                   if (errors.isNotEmpty)
                     Card(
                       color: Colors.red.shade100,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/pattern.dart';
+import '../screens/row_tracker_page.dart';
 
 class PatternCard extends StatelessWidget {
   const PatternCard({
@@ -40,9 +41,17 @@ class PatternCard extends StatelessWidget {
         ? " - ${translatedColors.join(', ')}"
         : "";
 
+    final title = "$shapeText$colorsText";
+
     return Card(
       child: ListTile(
-        title: Text("$shapeText$colorsText"),
+        title: Text(title),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) =>
+                RowTrackerPage(pattern: pattern, title: title),
+          ),
+        ),
         subtitle: Text('${pattern.rows.length} sıra'),
         trailing: IconButton(
           icon: Icon(isLiked ? Icons.favorite : Icons.favorite_border),
