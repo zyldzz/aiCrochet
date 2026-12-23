@@ -5,8 +5,8 @@
 | ch  | zincir              | chain                           | 0       | 1      | O             |
 | sc  | tek tığ             | single crochet                  | 1       | 1      | +             |
 | hdc | yarım direk         | half double crochet             | 1       | 1      | T             |
-| dc  | direk               | double crochet                  | 1       | 1      | ┼             |
-| tr  | çift dolamalı direk | treble crochet                  | 1       | 1      | ╪             |
+| dc  | direk               | double crochet                  | 1       | 1      | T + 1 çizgi   |
+| tr  | çift dolamalı direk | treble crochet                  | 1       | 1      | T + 2 çizgi   |
 | inc | artış               | increase (aynı ilmeğe 2 stitch) | 1       | 2      | V             |
 | dec | azaltma             | decrease (2 ilmeği birleştir)   | 2       | 1      | Λ             |
 

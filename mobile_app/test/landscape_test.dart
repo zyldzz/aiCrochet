@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/models/pattern.dart';
 import 'package:mobile_app/screens/admin_page.dart';
+import 'package:mobile_app/screens/chart_page.dart';
 import 'package:mobile_app/screens/create_page.dart';
 import 'package:mobile_app/screens/home_page.dart';
 import 'package:mobile_app/screens/login_page.dart';
@@ -26,6 +27,7 @@ void main() {
     ),
     'oluştur': const CreatePage(),
     'sıra takipçisi': const RowTrackerPage(pattern: logoPattern),
+    'şema': const ChartPage(pattern: logoPattern),
     'giriş': const LoginPage(),
     'kayıt': const RegisterPage(),
     'profil': const ProfilePage(

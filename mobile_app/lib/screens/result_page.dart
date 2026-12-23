@@ -6,6 +6,7 @@ import '../models/pattern.dart';
 import '../services/api_service.dart';
 import '../services/library.dart';
 import '../widgets/notice_card.dart';
+import 'chart_page.dart';
 import 'row_tracker_page.dart';
 
 class ResultPage extends StatefulWidget {
@@ -171,6 +172,14 @@ class _ResultPageState extends State<ResultPage> {
           title: 'Kural motoru uyarıları',
           text: warnings.join('\n'),
           isError: true,
+        ),
+      if (pattern.rows.isNotEmpty)
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => ChartPage(pattern: _saved ?? pattern)),
+          ),
+          icon: const Icon(Icons.schema_outlined),
+          label: const Text('Görsel şema'),
         ),
       Card(
         child: Column(

@@ -4,6 +4,7 @@ import '../models/pattern.dart';
 import '../services/library.dart';
 import '../widgets/library_status.dart';
 import '../widgets/notice_card.dart';
+import 'chart_page.dart';
 
 class RowTrackerPage extends StatefulWidget {
   const RowTrackerPage({super.key, required this.pattern});
@@ -132,6 +133,24 @@ class _RowTrackerPageState extends State<RowTrackerPage> {
                         title: 'Kural motoru uyarıları',
                         text: widget.pattern.warnings.join('\n'),
                         isError: true,
+                      ),
+                    ),
+                  if (rows.isNotEmpty)
+                    ListTile(
+                      leading: const SizedBox(
+                        width: 40,
+                        child: Icon(Icons.schema_outlined),
+                      ),
+                      title: const Text('Görsel şema'),
+                      subtitle: const Text('Sembolleri ve yapılışı gör'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ChartPage(
+                            pattern: widget.pattern,
+                            initialRow: done,
+                          ),
+                        ),
                       ),
                     ),
                   if (widget.pattern.startText != null)
