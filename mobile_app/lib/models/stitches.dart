@@ -43,6 +43,15 @@ const stitchInfos = {
   ),
 };
 
+/// Artış ve azaltmanın hangi ilmekle yapılacağı pattern'de yazmaz; parçada en
+/// son kullanılan normal ilmekle yapılır.
+String? baseStitch(CrochetPattern pattern, int index) => pattern.rows
+    .take(index + 1)
+    .expand((r) => r.stitches)
+    .where((s) => !const {'ch', 'inc', 'dec'}.contains(s.type))
+    .lastOrNull
+    ?.type;
+
 /// Sırayı yeni başlayan birinin anlayacağı cümlelerle anlatır.
 String describeRow(CrochetPattern pattern, int index) {
   final row = pattern.rows[index];
@@ -55,15 +64,9 @@ String describeRow(CrochetPattern pattern, int index) {
         : 'Sırayla yap: $steps.',
   ];
 
-  // Artışın hangi ilmekle yapılacağı pattern'de yazmaz; parçada en son
-  // kullanılan normal ilmekle yapılır.
-  final base = pattern.rows
-      .take(index + 1)
-      .expand((r) => r.stitches)
-      .where((s) => !const {'ch', 'inc', 'dec'}.contains(s.type))
-      .lastOrNull;
+  final base = baseStitch(pattern, index);
   if (base != null && row.stitches.any((s) => s.type == 'inc')) {
-    final name = stitchInfos[base.type]?.name ?? base.type;
+    final name = stitchInfos[base]?.name ?? base;
     lines.add('Artış için aynı ilmeğe 2 $name yap.');
   }
   if (row.total != null) {

@@ -4,6 +4,7 @@ import '../models/pattern.dart';
 import '../models/stitches.dart';
 import '../services/library.dart';
 import '../widgets/library_status.dart';
+import '../widgets/stitch_animation.dart';
 import '../widgets/stitch_chart.dart';
 
 /// Pattern'i sembollerle, sıra sıra ve düz cümlelerle gösterir.
@@ -28,8 +29,8 @@ class _ChartPageState extends State<ChartPage> {
     final parts = [
       Expanded(
         flex: landscape ? 1 : 5,
-        child: Container(
-          color: Colors.white,
+        child: Card(
+          margin: const EdgeInsets.all(12),
           child: canDrawChart(pattern)
               ? InteractiveViewer(
                   maxScale: 6,
@@ -118,6 +119,7 @@ class _ChartPageState extends State<ChartPage> {
     final row = rows[_row];
     final bold = Theme.of(context).textTheme.titleMedium
         ?.copyWith(fontWeight: FontWeight.w700);
+    final base = baseStitch(widget.pattern, _row) ?? 'sc';
     final types = {for (final s in row.stitches) s.type};
 
     return ListView(
@@ -171,7 +173,7 @@ class _ChartPageState extends State<ChartPage> {
           ),
         const SizedBox(height: 16),
         Text('Bu sıradaki semboller', style: bold),
-        const Text('Nasıl yapıldığını görmek için dokun.'),
+        const Text('Açıklamasını görmek için dokun.'),
         for (final type in types)
           if (stitchInfos[type] case final info?)
             ExpansionTile(
@@ -182,7 +184,16 @@ class _ChartPageState extends State<ChartPage> {
               shape: const Border(),
               leading: StitchSymbol(type: type),
               title: Text('${info.name} ($type)'),
-              children: [Text(info.howTo)],
+              children: [
+                Text(info.howTo),
+                const SizedBox(height: 12),
+                // Başka sıraya geçince kapanır.
+                StitchHowTo(
+                  key: ValueKey('$_row $type $base'),
+                  type: type,
+                  base: base,
+                ),
+              ],
             ),
       ],
     );

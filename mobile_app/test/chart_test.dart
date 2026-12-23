@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/models/pattern.dart';
+import 'package:mobile_app/models/stitch_steps.dart';
+import 'package:mobile_app/models/stitches.dart';
 import 'package:mobile_app/screens/chart_page.dart';
 import 'package:mobile_app/services/library.dart';
 import 'package:mobile_app/theme.dart';
@@ -17,6 +19,28 @@ CrochetPattern _label(String name) => CrochetPattern.fromJson(
 );
 
 void main() {
+  test('her ilmek tığda tek ilmekle biter', () {
+    for (final type in stitchInfos.keys) {
+      for (final base in ['sc', 'hdc', 'dc', 'tr']) {
+        final steps = stitchSteps(type, base: base);
+        expect(steps.last.loops, 1, reason: '$type $base');
+        var loops = 1;
+        for (final step in steps) {
+          expect(step.count, lessThanOrEqualTo(loops), reason: '$type $base');
+          loops = step.loops;
+        }
+      }
+    }
+    List<int> counts(String type, [String base = 'sc']) =>
+        stitchSteps(type, base: base).map((s) => s.loops).toList();
+    expect(counts('sc'), [1, 2, 1]);
+    expect(counts('hdc'), [2, 2, 3, 1]);
+    expect(counts('dc'), [2, 2, 3, 2, 1]);
+    expect(counts('tr'), [2, 3, 3, 4, 3, 2, 1]);
+    expect(counts('dec'), [1, 2, 2, 3, 1]);
+    expect(counts('dec', 'dc'), [2, 2, 3, 2, 3, 3, 4, 3, 1]);
+  });
+
   testWidgets('sıralar arasında gezilir ve düz cümleyle anlatılır', (
     tester,
   ) async {
@@ -46,6 +70,28 @@ void main() {
     await tester.tap(find.text('artış (inc)'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Aynı ilmeğin içine 2'), findsOneWidget);
+
+    // Animasyon ancak düğmeye basınca açılır.
+    expect(find.text('Adım 1 / 8'), findsNothing);
+    await tester.ensureVisible(find.text('Nasıl yapılır?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nasıl yapılır?'));
+    await tester.pumpAndSettle();
+
+    // Animasyon parçanın ilmeğiyle (yarım direk) adım adım ilerler.
+    expect(find.text('Adım 1 / 8'), findsOneWidget);
+    expect(find.text('İpi tığa dola.'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Sonraki adım'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Sonraki adım'));
+    await tester.pumpAndSettle();
+    expect(find.text('Adım 2 / 8'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Kapat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kapat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Adım 2 / 8'), findsNothing);
   });
 
   testWidgets('biten model son sırada açılır', (tester) async {
